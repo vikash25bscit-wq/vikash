@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RecoveraNova — Disaster Management &amp; Recovery Command</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">RN</div>
+        <div class="brand-text">
+          <span class="brand-name">RecoveraNova</span>
+          <span class="brand-tag">Command Center</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Main navigation">
+        <a href="#overview" class="nav-item active" data-section="overview">
+          <span class="nav-icon">◈</span> Overview
+        </a>
+        <a href="#incidents" class="nav-item" data-section="incidents">
+          <span class="nav-icon">⚠</span> Incidents
+        </a>
+        <a href="#shelters" class="nav-item" data-section="shelters">
+          <span class="nav-icon">⌂</span> Shelters
+        </a>
+        <a href="#teams" class="nav-item" data-section="teams">
+          <span class="nav-icon">✚</span> Response Teams
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="system-status">
+          <span class="pulse-dot"></span>
+          <span>Network Online • Live</span>
+        </div>
+        <button id="themeToggle" class="btn btn-ghost btn-sm" type="button">
+          Toggle Theme
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="search-box">
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Search incidents, zones, or shelters..."
+            aria-label="Search incidents"
+          />
+        </div>
+        <div class="topbar-actions">
+          <span class="live-clock" id="liveClock">--:--:--</span>
+          <button id="openReportBtn" class="btn btn-primary" type="button">
+            + Report Incident
+          </button>
+        </div>
+      </header>
+
+      <!-- Overview KPI Section -->
+      <section id="overview" class="section">
+        <div class="section-header">
+          <div>
+            <h1>Disaster Command Overview</h1>
+            <p class="subtitle">Real-time coordination, relief tracking, and recovery operations.</p>
+          </div>
+          <span class="alert-banner" id="alertBanner">
+            <strong>ALERT:</strong> 2 Critical Incidents Require Immediate Dispatch
+          </span>
+        </div>
+
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <span class="kpi-label">Active Incidents</span>
+            <strong class="kpi-value" id="kpiActive">0</strong>
+            <span class="kpi-meta danger" id="kpiCriticalCount">0 critical</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Evacuees Sheltered</span>
+            <strong class="kpi-value" id="kpiSheltered">0</strong>
+            <span class="kpi-meta info" id="kpiCapacityMeta">Across 4 shelters</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Teams Deployed</span>
+            <strong class="kpi-value" id="kpiTeams">0</strong>
+            <span class="kpi-meta success">Ready reserve available</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Resource Readiness</span>
+            <strong class="kpi-value">94%</strong>
+            <span class="kpi-meta success">Water, Medkits &amp; Comms</span>
+          </article>
+        </div>
+      </section>
+
+      <!-- Main Grid: Map + Incident Feed -->
+      <section id="incidents" class="section grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>Tactical Sector Map</h2>
+            <span class="badge badge-info">Live Grid</span>
+          </div>
+          <div class="map-container" id="mapContainer" aria-label="Tactical incident map">
+            <svg viewBox="0 0 600 320" class="sector-map" role="img" aria-label="Regional sectors">
+              <defs>
+                <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                  <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>
+                </pattern>
+              </defs>
+              <rect width="600" height="320" fill="url(#grid)" />
+              <path d="M0,210 Q140,150 280,190 T600,130 L600,320 L0,320 Z" fill="rgba(56,189,248,0.1)" />
+              <path d="M0,210 Q140,150 280,190 T600,130" fill="none" stroke="rgba(56,189,248,0.45)" stroke-width="2" />
+              <text x="20" y="30" class="map-label">SECTOR NORTH</text>
+              <text x="460" y="30" class="map-label">SECTOR EAST</text>
+              <text x="20" y="300" class="map-label">COASTAL ZONE</text>
+              <text x="460" y="300" class="map-label">SECTOR SOUTH</text>
+              <g id="mapPins"></g>
+            </svg>
+          </div>
+          <p class="map-hint" id="mapHint">Click any marker on the map to inspect incident details.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Active Incidents</h2>
+            <div class="filter-group" role="group" aria-label="Filter incidents by severity">
+              <button class="chip active" data-filter="all" type="button">All</button>
+              <button class="chip" data-filter="critical" type="button">Critical</button>
+              <button class="chip" data-filter="high" type="button">High</button>
+              <button class="chip" data-filter="moderate" type="button">Moderate</button>
+            </div>
+          </div>
+          <div class="incident-list" id="incidentList"></div>
+        </div>
+      </section>
+
+      <!-- Shelters & Response Teams -->
+      <section id="shelters" class="section grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>Emergency Shelters</h2>
+            <span class="badge badge-success">Updated Live</span>
+          </div>
+          <div class="shelter-list" id="shelterList"></div>
+        </div>
+
+        <div class="card" id="teams">
+          <div class="card-header">
+            <h2>Response Teams</h2>
+            <span class="badge badge-warning">Field Units</span>
+          </div>
+          <div class="team-list" id="teamList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Report Incident Modal -->
+  <div class="modal-backdrop" id="reportModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">Report New Incident</h2>
+        <button id="closeReportBtn" class="btn-icon" aria-label="Close modal" type="button">&times;</button>
+      </div>
+      <form id="reportForm">
+        <div class="form-group">
+          <label for="incTitle">Incident Title</label>
+          <input id="incTitle" type="text" required placeholder="e.g. Riverbank Flash Flood" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="incType">Type</label>
+            <select id="incType">
+              <option value="Flood">Flood</option>
+              <option value="Wildfire">Wildfire</option>
+              <option value="Earthquake">Earthquake</option>
+              <option value="Cyclone">Cyclone</option>
+              <option value="Medical">Medical</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="incSeverity">Severity</label>
+            <select id="incSeverity">
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="moderate">Moderate</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="incLocation">Location / Sector</label>
+          <input id="incLocation" type="text" required placeholder="e.g. Coastal Zone B" />
+        </div>
+        <div class="form-group">
+          <label for="incAffected">Estimated Affected People</label>
+          <input id="incAffected" type="number" min="1" value="50" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="cancelReportBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Dispatch Alert</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
