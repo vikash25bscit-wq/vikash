@@ -368,10 +368,10 @@
   // Recovery Task Board
   const TASKS_KEY = "recoveranova_tasks_v1";
   const defaultTasks = [
-    { id: "T-1", title: "Inspect coastal seawall breach", priority: "high", status: "pending" },
-    { id: "T-2", title: "Distribute 500 water kits to Harbor Hall", priority: "moderate", status: "in-progress" },
-    { id: "T-3", title: "Restore backup generator at Sector East", priority: "high", status: "in-progress" },
-    { id: "T-4", title: "Verify shelter check-in logs", priority: "low", status: "completed" }
+    { id: "T-1", title: "Inspect coastal seawall breach", priority: "high", status: "pending", assignee: "RT-Alpha" },
+    { id: "T-2", title: "Distribute 500 water kits to Harbor Hall", priority: "moderate", status: "in-progress", assignee: "RT-Charlie" },
+    { id: "T-3", title: "Restore backup generator at Sector East", priority: "high", status: "in-progress", assignee: "RT-Delta" },
+    { id: "T-4", title: "Verify shelter check-in logs", priority: "low", status: "completed", assignee: "Base HQ" }
   ];
 
   let tasks = (() => {
@@ -419,6 +419,7 @@
               <span>${t.title}</span>
               <span class="badge badge-${t.priority === "high" ? "critical" : t.priority === "moderate" ? "moderate" : "info"}">${t.priority}</span>
             </div>
+            <span class="item-meta">Assigned: ${t.assignee || "Unassigned"}</span>
             <div class="task-card-actions">
               <button class="btn btn-ghost btn-sm" data-task-edit="${t.id}" type="button">Edit</button>
               <button class="btn btn-ghost btn-sm" data-task-move="${t.id}" type="button">${nextLabel}</button>
@@ -439,11 +440,13 @@
       e.preventDefault();
       const title = taskInput.value.trim();
       if (!title) return;
+      const assignee = (document.getElementById("taskAssignee")?.value || "").trim() || "Unassigned";
       tasks.unshift({
         id: `T-${Date.now().toString().slice(-4)}`,
         title,
         priority: taskPriority.value,
-        status: "pending"
+        status: "pending",
+        assignee
       });
       saveTasks();
       renderTaskBoard();
