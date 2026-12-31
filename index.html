@@ -195,6 +195,27 @@
       <section id="tasks" class="section">
         <div class="card">
           <div class="card-header">
+            <h2>Task Status Overview</h2>
+            <span class="badge badge-info" id="taskTotalBadge">0 total tasks</span>
+          </div>
+          <div class="kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:1.25rem;" role="group" aria-label="Task status summary">
+            <article class="kpi-card" style="background:var(--surface-elevated);">
+              <span class="kpi-label">Pending</span>
+              <strong class="kpi-value" id="statusPendingCount">0</strong>
+              <span class="kpi-meta danger">Awaiting action</span>
+            </article>
+            <article class="kpi-card" style="background:var(--surface-elevated);">
+              <span class="kpi-label">Ongoing</span>
+              <strong class="kpi-value" id="statusOngoingCount">0</strong>
+              <span class="kpi-meta info">Currently in progress</span>
+            </article>
+            <article class="kpi-card" style="background:var(--surface-elevated);">
+              <span class="kpi-label">Completed</span>
+              <strong class="kpi-value" id="statusCompletedCount">0</strong>
+              <span class="kpi-meta success">Finished &amp; verified</span>
+            </article>
+          </div>
+          <div class="card-header">
             <h2>Recovery Task Board</h2>
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
               <form id="taskForm" class="task-form">

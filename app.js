@@ -395,6 +395,19 @@
 
   function renderTaskBoard() {
     if (!colPending) return;
+    const pendingItems = tasks.filter((t) => t.status === "pending");
+    const ongoingItems = tasks.filter((t) => t.status === "in-progress");
+    const completedItems = tasks.filter((t) => t.status === "completed");
+
+    const elTotal = document.getElementById("taskTotalBadge");
+    const elPending = document.getElementById("statusPendingCount");
+    const elOngoing = document.getElementById("statusOngoingCount");
+    const elCompleted = document.getElementById("statusCompletedCount");
+    if (elTotal) elTotal.textContent = `${tasks.length} total tasks`;
+    if (elPending) elPending.textContent = pendingItems.length;
+    if (elOngoing) elOngoing.textContent = ongoingItems.length;
+    if (elCompleted) elCompleted.textContent = completedItems.length;
+
     const renderCol = (container, status, nextLabel) => {
       const items = tasks.filter((t) => t.status === status);
       container.innerHTML = items.length
