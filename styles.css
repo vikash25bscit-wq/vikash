@@ -70,15 +70,15 @@ body {
 }
 
 .brand-logo {
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #3b82f6, #06b6d4);
+  background: linear-gradient(135deg, #2563eb, #06b6d4);
   color: #fff;
   font-weight: 800;
   display: grid;
   place-items: center;
-  letter-spacing: 0.5px;
+  box-shadow: 0 6px 18px rgba(6, 182, 212, 0.35);
 }
 
 .brand-text {
@@ -87,8 +87,13 @@ body {
 }
 
 .brand-name {
-  font-weight: 700;
-  font-size: 1.05rem;
+  font-weight: 800;
+  font-size: 1.1rem;
+  letter-spacing: -0.02em;
+}
+
+.brand-accent {
+  color: var(--info);
 }
 
 .brand-tag {
