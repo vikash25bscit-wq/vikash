@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resources — RecoveraNova Command Center</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 3L5 8.5V17.5C5 25.1 10.5 31.8 18 33.5C25.5 31.8 31 25.1 31 17.5V8.5L18 3Z" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M9.5 19H14L16.5 13L19.5 23L22 19H26.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Recovera<span class="brand-accent">Nova</span></span>
+          <span class="brand-tag">Command Center</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Main navigation">
+        <a href="index.html#overview" class="nav-item"><span class="nav-icon">◈</span> Overview</a>
+        <a href="index.html#incidents" class="nav-item"><span class="nav-icon">⚠</span> Incidents</a>
+        <a href="index.html#shelters" class="nav-item"><span class="nav-icon">⌂</span> Shelters</a>
+        <a href="resources.html" class="nav-item active"><span class="nav-icon">▣</span> Resources</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="system-status">
+          <span class="pulse-dot"></span>
+          <span>Inventory Online</span>
+        </div>
+        <a href="login.html" class="btn btn-ghost btn-sm" style="text-align:center;text-decoration:none;">Sign In</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="search-box">
+          <input type="search" id="resSearch" placeholder="Search supplies, categories, or depots..." aria-label="Search resources" />
+        </div>
+        <a href="index.html" class="btn btn-ghost btn-sm" style="text-decoration:none;">← Back to Dashboard</a>
+      </header>
+
+      <section class="section">
+        <div class="section-header">
+          <div>
+            <h1>Resource Management</h1>
+            <p class="subtitle">Track, allocate, and replenish disaster relief supplies across all depots.</p>
+          </div>
+          <span class="badge badge-info" id="resTotalBadge">0 items tracked</span>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Add or Restock Resource</h2>
+          </div>
+          <form id="resourceForm" class="task-form">
+            <input id="resName" type="text" placeholder="Resource name (e.g. Blankets)" required />
+            <select id="resCategory">
+              <option value="Water & Food">Water &amp; Food</option>
+              <option value="Medical">Medical</option>
+              <option value="Shelter">Shelter</option>
+              <option value="Equipment">Equipment</option>
+            </select>
+            <input id="resQty" type="number" min="1" value="100" required style="width:110px;" />
+            <input id="resLocation" type="text" placeholder="Depot / Zone" required />
+            <button type="submit" class="btn btn-primary btn-sm">+ Add Resource</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="card">
+          <div class="card-header">
+            <h2>Relief Supply Inventory</h2>
+          </div>
+          <div class="incident-list" id="resourceList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    const RES_KEY = "recoveranova_resources_v1";
+    const defaultResources = [
+      { id: "R-1", name: "Potable Water Packs", category: "Water & Food", qty: 1200, unit: "packs", location: "Central Depot", status: "Sufficient" },
+      { id: "R-2", name: "Emergency Food Rations", category: "Water & Food", qty: 850, unit: "kits", location: "Sector North", status: "Sufficient" },
+      { id: "R-3", name: "Trauma First-Aid Kits", category: "Medical", qty: 180, unit: "kits", location: "Base HQ", status: "Low" },
+      { id: "R-4", name: "Thermal Blankets", category: "Shelter", qty: 640, unit: "units", location: "Harbor Hall", status: "Sufficient" },
+      { id: "R-5", name: "Portable Generators", category: "Equipment", qty: 18, unit: "units", location: "Sector East", status: "Low" }
+    ];
+
+    let resources = (() => {
+      try {
+        const saved = localStorage.getItem(RES_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch {}
+      return [...defaultResources];
+    })();
+
+    const listEl = document.getElementById("resourceList");
+    const badgeEl = document.getElementById("resTotalBadge");
+    const searchEl = document.getElementById("resSearch");
+    const formEl = document.getElementById("resourceForm");
+    const toastEl = document.getElementById("toastContainer");
+
+    function showToast(msg) {
+      const t = document.createElement("div");
+      t.className = "toast";
+      t.textContent = msg;
+      toastEl.appendChild(t);
+      setTimeout(() => t.remove(), 3000);
+    }
+
+    function save() {
+      localStorage.setItem(RES_KEY, JSON.stringify(resources));
+    }
+
+    function render() {
+      const q = searchEl.value.trim().toLowerCase();
+      const filtered = resources.filter((r) =>
+        !q || r.name.toLowerCase().includes(q) || r.category.toLowerCase().includes(q) || r.location.toLowerCase().includes(q)
+      );
+      badgeEl.textContent = `${resources.length} items tracked`;
+      listEl.innerHTML = filtered.length
+        ? filtered
+            .map(
+              (r) => `
+          <div class="list-item">
+            <div class="item-main">
+              <span class="item-title">${r.name}</span>
+              <span class="item-meta">${r.id} • ${r.category} • ${r.location}</span>
+            </div>
+            <div class="item-actions">
+              <span class="badge ${r.qty < 200 ? "badge-critical" : "badge-resolved"}">${r.qty} ${r.unit || "units"}</span>
+              <button class="btn btn-ghost btn-sm" data-add="${r.id}" type="button">+50</button>
+              <button class="btn btn-ghost btn-sm" data-del="${r.id}" type="button">&times;</button>
+            </div>
+          </div>`
+            )
+            .join("")
+        : `<div class="list-item"><span class="item-meta">No matching resources found.</span></div>`;
+    }
+
+    searchEl.addEventListener("input", render);
+    formEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("resName").value.trim();
+      const category = document.getElementById("resCategory").value;
+      const qty = Number(document.getElementById("resQty").value) || 0;
+      const location = document.getElementById("resLocation").value.trim();
+      resources.unshift({
+        id: `R-${Date.now().toString().slice(-3)}`,
+        name,
+        category,
+        qty,
+        unit: "units",
+        location,
+        status: qty < 200 ? "Low" : "Sufficient"
+      });
+      save();
+      render();
+      formEl.reset();
+      showToast(`Added resource: ${name}`);
+    });
+
+    listEl.addEventListener("click", (e) => {
+      const addBtn = e.target.closest("button[data-add]");
+      const delBtn = e.target.closest("button[data-del]");
+      if (addBtn) {
+        const item = resources.find((r) => r.id === addBtn.dataset.add);
+        if (item) {
+          item.qty += 50;
+          save();
+          render();
+          showToast(`Restocked ${item.name} (+50)`);
+        }
+      } else if (delBtn) {
+        resources = resources.filter((r) => r.id !== delBtn.dataset.del);
+        save();
+        render();
+        showToast("Resource removed.");
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
