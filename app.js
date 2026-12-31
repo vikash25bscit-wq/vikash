@@ -705,6 +705,46 @@
     });
   }
 
+  // Notifications & Recovery Updates
+  const notifications = [
+    { id: "N-1", title: "High tide warning issued for Coastal Zone A", time: "5 min ago", level: "critical", read: false },
+    { id: "N-2", title: "Medical supply convoy arrived at Harbor Hall", time: "18 min ago", level: "info", read: false },
+    { id: "N-3", title: "Power restoration 70% complete in Sector East", time: "42 min ago", level: "success", read: false }
+  ];
+
+  const notifList = document.getElementById("notificationList");
+  const notifUnreadBadge = document.getElementById("notifUnreadBadge");
+  const markAllReadBtn = document.getElementById("markAllReadBtn");
+
+  function renderNotifications() {
+    if (!notifList) return;
+    const unread = notifications.filter((n) => !n.read).length;
+    if (notifUnreadBadge) {
+      notifUnreadBadge.textContent = unread > 0 ? `${unread} unread` : "All caught up";
+      notifUnreadBadge.className = `badge ${unread > 0 ? "badge-warning" : "badge-resolved"}`;
+    }
+    notifList.innerHTML = notifications
+      .map(
+        (n) => `
+      <div class="list-item" style="opacity:${n.read ? "0.65" : "1"};">
+        <div class="item-main">
+          <span class="item-title">${n.title}</span>
+          <span class="item-meta">${n.time}</span>
+        </div>
+        <span class="badge badge-${n.level}">${n.read ? "Read" : n.level}</span>
+      </div>`
+      )
+      .join("");
+  }
+
+  if (markAllReadBtn) {
+    markAllReadBtn.addEventListener("click", () => {
+      notifications.forEach((n) => (n.read = true));
+      renderNotifications();
+      showToast("All notifications marked as read.");
+    });
+  }
+
   // Live Clock
   function updateClock() {
     liveClock.textContent = new Date().toLocaleTimeString();
@@ -717,4 +757,5 @@
   renderChecklist();
   renderPrepChecklist();
   renderContacts();
+  renderNotifications();
 })();
