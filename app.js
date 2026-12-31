@@ -456,6 +456,60 @@
     });
   }
 
+  // Recovery Activities Checklist
+  const CHECKLIST_KEY = "recoveranova_checklist_v1";
+  const defaultChecklist = [
+    { id: "A-1", text: "Activate emergency communication channels", done: true },
+    { id: "A-2", text: "Conduct headcount at all active shelters", done: true },
+    { id: "A-3", text: "Clear debris from primary evacuation roads", done: false },
+    { id: "A-4", text: "Deploy potable water tankers to Sector South", done: false },
+    { id: "A-5", text: "Complete structural safety inspection of bridges", done: false },
+    { id: "A-6", text: "Publish daily recovery situation report (SITREP)", done: false }
+  ];
+
+  let checklist = (() => {
+    try {
+      const saved = localStorage.getItem(CHECKLIST_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return [...defaultChecklist];
+  })();
+
+  const activityChecklist = document.getElementById("activityChecklist");
+  const checklistProgress = document.getElementById("checklistProgress");
+
+  function renderChecklist() {
+    if (!activityChecklist) return;
+    const doneCount = checklist.filter((a) => a.done).length;
+    if (checklistProgress) {
+      checklistProgress.textContent = `${doneCount}/${checklist.length} done`;
+    }
+    activityChecklist.innerHTML = checklist
+      .map(
+        (item) => `
+      <label class="list-item" style="cursor:pointer;">
+        <span style="display:flex;align-items:center;gap:0.65rem;">
+          <input type="checkbox" data-check-id="${item.id}" ${item.done ? "checked" : ""} />
+          <span style="${item.done ? "text-decoration:line-through;color:var(--muted);" : ""}">${item.text}</span>
+        </span>
+        <span class="badge ${item.done ? "badge-resolved" : "badge-warning"}">${item.done ? "Done" : "Pending"}</span>
+      </label>`
+      )
+      .join("");
+  }
+
+  if (activityChecklist) {
+    activityChecklist.addEventListener("change", (e) => {
+      const box = e.target.closest("input[data-check-id]");
+      if (!box) return;
+      const item = checklist.find((a) => a.id === box.dataset.checkId);
+      if (!item) return;
+      item.done = box.checked;
+      localStorage.setItem(CHECKLIST_KEY, JSON.stringify(checklist));
+      renderChecklist();
+    });
+  }
+
   // Live Clock
   function updateClock() {
     liveClock.textContent = new Date().toLocaleTimeString();
@@ -465,4 +519,5 @@
 
   renderAll();
   renderTaskBoard();
+  renderChecklist();
 })();
