@@ -388,6 +388,15 @@
   const colPending = document.getElementById("tasksPending");
   const colInProgress = document.getElementById("tasksInProgress");
   const colCompleted = document.getElementById("tasksCompleted");
+  const taskSearchInput = document.getElementById("taskSearchInput");
+  let taskQuery = "";
+
+  if (taskSearchInput) {
+    taskSearchInput.addEventListener("input", (e) => {
+      taskQuery = e.target.value.trim().toLowerCase();
+      renderTaskBoard();
+    });
+  }
 
   function saveTasks() {
     localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
@@ -409,7 +418,14 @@
     if (elCompleted) elCompleted.textContent = completedItems.length;
 
     const renderCol = (container, status, nextLabel) => {
-      const items = tasks.filter((t) => t.status === status);
+      const items = tasks.filter(
+        (t) =>
+          t.status === status &&
+          (!taskQuery ||
+            t.title.toLowerCase().includes(taskQuery) ||
+            (t.assignee || "").toLowerCase().includes(taskQuery) ||
+            t.priority.toLowerCase().includes(taskQuery))
+      );
       container.innerHTML = items.length
         ? items
             .map(
