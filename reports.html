@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reports — RecoveraNova Command Center</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 3L5 8.5V17.5C5 25.1 10.5 31.8 18 33.5C25.5 31.8 31 25.1 31 17.5V8.5L18 3Z" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M9.5 19H14L16.5 13L19.5 23L22 19H26.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Recovera<span class="brand-accent">Nova</span></span>
+          <span class="brand-tag">Command Center</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Main navigation">
+        <a href="index.html#overview" class="nav-item"><span class="nav-icon">◈</span> Overview</a>
+        <a href="resources.html" class="nav-item"><span class="nav-icon">▣</span> Resources</a>
+        <a href="planning.html" class="nav-item"><span class="nav-icon">▤</span> Planning</a>
+        <a href="progress.html" class="nav-item"><span class="nav-icon">◷</span> Progress</a>
+        <a href="history.html" class="nav-item"><span class="nav-icon">◴</span> History</a>
+        <a href="profile.html" class="nav-item"><span class="nav-icon">◉</span> Profile</a>
+        <a href="reports.html" class="nav-item active"><span class="nav-icon">◫</span> Reports</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="system-status">
+          <span class="pulse-dot"></span>
+          <span>Report Ready</span>
+        </div>
+        <a href="login.html" class="btn btn-ghost btn-sm" style="text-align:center;text-decoration:none;">Sign In</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1>Recovery Task Reports</h1>
+          <p class="subtitle">Summary of completed and pending disaster recovery tasks.</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-primary btn-sm" onclick="window.print()" type="button">Print Report</button>
+          <a href="index.html" class="btn btn-ghost btn-sm" style="text-decoration:none;">← Dashboard</a>
+        </div>
+      </header>
+
+      <section class="section">
+        <div class="kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+          <article class="kpi-card">
+            <span class="kpi-label">Total Tasks</span>
+            <strong class="kpi-value" id="repTotal">0</strong>
+            <span class="kpi-meta info">All tracked items</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Completed</span>
+            <strong class="kpi-value" id="repCompleted">0</strong>
+            <span class="kpi-meta success">Resolved &amp; verified</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Pending / Ongoing</span>
+            <strong class="kpi-value" id="repPending">0</strong>
+            <span class="kpi-meta danger">Requires follow-up</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="section grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>Completed Tasks</h2>
+            <span class="badge badge-resolved" id="compBadge">0</span>
+          </div>
+          <div class="incident-list" id="completedList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Pending &amp; Ongoing Tasks</h2>
+            <span class="badge badge-warning" id="pendBadge">0</span>
+          </div>
+          <div class="incident-list" id="pendingList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const defaultTasks = [
+      { id: "T-1", title: "Inspect coastal seawall breach", priority: "high", status: "pending", assignee: "RT-Alpha" },
+      { id: "T-2", title: "Distribute 500 water kits to Harbor Hall", priority: "moderate", status: "in-progress", assignee: "RT-Charlie" },
+      { id: "T-3", title: "Restore backup generator at Sector East", priority: "high", status: "in-progress", assignee: "RT-Delta" },
+      { id: "T-4", title: "Verify shelter check-in logs", priority: "low", status: "completed", assignee: "Base HQ" }
+    ];
+
+    let tasks = defaultTasks;
+    try {
+      const saved = localStorage.getItem("recoveranova_tasks_v1");
+      if (saved) tasks = JSON.parse(saved);
+    } catch {}
+
+    const completed = tasks.filter((t) => t.status === "completed");
+    const pending = tasks.filter((t) => t.status !== "completed");
+
+    document.getElementById("repTotal").textContent = tasks.length;
+    document.getElementById("repCompleted").textContent = completed.length;
+    document.getElementById("repPending").textContent = pending.length;
+    document.getElementById("compBadge").textContent = completed.length;
+    document.getElementById("pendBadge").textContent = pending.length;
+
+    const renderList = (el, items, badgeClass, label) => {
+      el.innerHTML = items.length
+        ? items
+            .map(
+              (t) => `
+          <div class="list-item">
+            <div class="item-main">
+              <span class="item-title">${t.title}</span>
+              <span class="item-meta">${t.id} • Assigned: ${t.assignee || "Unassigned"} • Priority: ${t.priority}</span>
+            </div>
+            <span class="badge ${badgeClass}">${label || t.status}</span>
+          </div>`
+            )
+            .join("")
+        : `<div class="list-item"><span class="item-meta">No tasks in this category.</span></div>`;
+    };
+
+    renderList(document.getElementById("completedList"), completed, "badge-resolved", "Completed");
+    renderList(document.getElementById("pendingList"), pending, "badge-warning");
+  </script>
+</body>
+</html>
