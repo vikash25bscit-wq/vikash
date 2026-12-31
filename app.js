@@ -276,6 +276,16 @@
     });
   });
 
+  document.querySelectorAll(".recovery-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      showToast(card.dataset.recovery);
+      if (card.dataset.scroll) {
+        const target = document.querySelector(card.dataset.scroll);
+        if (target) target.scrollIntoView({ behavior: "smooth" });
+      }
+    });
+  });
+
   searchInput.addEventListener("input", (e) => {
     searchQuery = e.target.value;
     renderIncidents();

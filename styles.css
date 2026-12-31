@@ -277,6 +277,45 @@ body.light-theme .alert-banner {
 .kpi-meta.info { color: var(--info); }
 .kpi-meta.success { color: var(--success); }
 
+/* Disaster Recovery Options */
+.recovery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.recovery-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  transition: transform 0.15s, border-color 0.2s, background 0.2s;
+  box-shadow: var(--shadow);
+}
+
+.recovery-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+  background: var(--surface-elevated);
+}
+
+.recovery-icon {
+  font-size: 1.35rem;
+  margin-bottom: 0.15rem;
+}
+
+.recovery-card span:last-child {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
 /* Layout grids */
 .grid-2 {
   display: grid;
