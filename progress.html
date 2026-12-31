@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Progress — RecoveraNova Command Center</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 3L5 8.5V17.5C5 25.1 10.5 31.8 18 33.5C25.5 31.8 31 25.1 31 17.5V8.5L18 3Z" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M9.5 19H14L16.5 13L19.5 23L22 19H26.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Recovera<span class="brand-accent">Nova</span></span>
+          <span class="brand-tag">Command Center</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Main navigation">
+        <a href="index.html#overview" class="nav-item"><span class="nav-icon">◈</span> Overview</a>
+        <a href="resources.html" class="nav-item"><span class="nav-icon">▣</span> Resources</a>
+        <a href="planning.html" class="nav-item"><span class="nav-icon">▤</span> Planning</a>
+        <a href="progress.html" class="nav-item active"><span class="nav-icon">◷</span> Progress</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="system-status">
+          <span class="pulse-dot"></span>
+          <span>Live Metrics</span>
+        </div>
+        <a href="login.html" class="btn btn-ghost btn-sm" style="text-align:center;text-decoration:none;">Sign In</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1>Recovery Progress Tracking</h1>
+          <p class="subtitle">Real-time completion rates across tasks, activities, and preparedness.</p>
+        </div>
+        <a href="index.html" class="btn btn-ghost btn-sm" style="text-decoration:none;">← Back to Dashboard</a>
+      </header>
+
+      <section class="section">
+        <div class="kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+          <article class="kpi-card">
+            <span class="kpi-label">Task Board Completion</span>
+            <strong class="kpi-value" id="taskPct">0%</strong>
+            <span class="kpi-meta info" id="taskSummary">0 of 0 completed</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Activities Checklist</span>
+            <strong class="kpi-value" id="actPct">0%</strong>
+            <span class="kpi-meta success" id="actSummary">0 of 0 completed</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Preparedness Readiness</span>
+            <strong class="kpi-value" id="prepPct">0%</strong>
+            <span class="kpi-meta success" id="prepSummary">0 of 0 ready</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="card">
+          <div class="card-header">
+            <h2>Overall Completion Breakdown</h2>
+          </div>
+          <div class="shelter-list" id="progressBars"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function readStore(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return fallback;
+    }
+
+    const tasks = readStore("recoveranova_tasks_v1", [
+      { status: "pending" }, { status: "in-progress" }, { status: "in-progress" }, { status: "completed" }
+    ]);
+    const activities = readStore("recoveranova_checklist_v1", [
+      { done: true }, { done: true }, { done: false }, { done: false }, { done: false }, { done: false }
+    ]);
+    const prep = readStore("recoveranova_prep_v1", [
+      { done: true }, { done: true }, { done: false }, { done: true }, { done: false }, { done: false }
+    ]);
+
+    const tDone = tasks.filter((t) => t.status === "completed").length;
+    const tPct = tasks.length ? Math.round((tDone / tasks.length) * 100) : 0;
+    const aDone = activities.filter((a) => a.done).length;
+    const aPct = activities.length ? Math.round((aDone / activities.length) * 100) : 0;
+    const pDone = prep.filter((p) => p.done).length;
+    const pPct = prep.length ? Math.round((pDone / prep.length) * 100) : 0;
+
+    document.getElementById("taskPct").textContent = `${tPct}%`;
+    document.getElementById("taskSummary").textContent = `${tDone} of ${tasks.length} completed`;
+    document.getElementById("actPct").textContent = `${aPct}%`;
+    document.getElementById("actSummary").textContent = `${aDone} of ${activities.length} completed`;
+    document.getElementById("prepPct").textContent = `${pPct}%`;
+    document.getElementById("prepSummary").textContent = `${pDone} of ${prep.length} ready`;
+
+    const bars = [
+      { label: "Recovery Task Board", pct: tPct, detail: `${tDone}/${tasks.length} tasks done` },
+      { label: "Recovery Activities Checklist", pct: aPct, detail: `${aDone}/${activities.length} activities done` },
+      { label: "Disaster Preparedness", pct: pPct, detail: `${pDone}/${prep.length} items ready` }
+    ];
+
+    document.getElementById("progressBars").innerHTML = bars
+      .map(
+        (b) => `
+      <div class="list-item shelter-item">
+        <div class="shelter-top">
+          <strong>${b.label}</strong>
+          <span>${b.pct}%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:${b.pct}%"></div>
+        </div>
+        <span class="item-meta">${b.detail}</span>
+      </div>`
+      )
+      .join("");
+  </script>
+</body>
+</html>
