@@ -365,6 +365,97 @@
     localStorage.setItem(THEME_KEY, isLight ? "light" : "dark");
   });
 
+  // Recovery Task Board
+  const TASKS_KEY = "recoveranova_tasks_v1";
+  const defaultTasks = [
+    { id: "T-1", title: "Inspect coastal seawall breach", priority: "high", status: "pending" },
+    { id: "T-2", title: "Distribute 500 water kits to Harbor Hall", priority: "moderate", status: "in-progress" },
+    { id: "T-3", title: "Restore backup generator at Sector East", priority: "high", status: "in-progress" },
+    { id: "T-4", title: "Verify shelter check-in logs", priority: "low", status: "completed" }
+  ];
+
+  let tasks = (() => {
+    try {
+      const saved = localStorage.getItem(TASKS_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return [...defaultTasks];
+  })();
+
+  const taskForm = document.getElementById("taskForm");
+  const taskInput = document.getElementById("taskInput");
+  const taskPriority = document.getElementById("taskPriority");
+  const colPending = document.getElementById("tasksPending");
+  const colInProgress = document.getElementById("tasksInProgress");
+  const colCompleted = document.getElementById("tasksCompleted");
+
+  function saveTasks() {
+    localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
+  }
+
+  function renderTaskBoard() {
+    if (!colPending) return;
+    const renderCol = (container, status, nextLabel) => {
+      const items = tasks.filter((t) => t.status === status);
+      container.innerHTML = items.length
+        ? items
+            .map(
+              (t) => `
+          <div class="task-card">
+            <div class="task-card-top">
+              <span>${t.title}</span>
+              <span class="badge badge-${t.priority === "high" ? "critical" : t.priority === "moderate" ? "moderate" : "info"}">${t.priority}</span>
+            </div>
+            <div class="task-card-actions">
+              <button class="btn btn-ghost btn-sm" data-task-move="${t.id}" type="button">${nextLabel}</button>
+              <button class="btn btn-ghost btn-sm" data-task-del="${t.id}" type="button">&times;</button>
+            </div>
+          </div>`
+            )
+            .join("")
+        : `<span class="item-meta">No tasks</span>`;
+    };
+    renderCol(colPending, "pending", "Start →");
+    renderCol(colInProgress, "in-progress", "Done ✓");
+    renderCol(colCompleted, "completed", "Reopen");
+  }
+
+  if (taskForm) {
+    taskForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = taskInput.value.trim();
+      if (!title) return;
+      tasks.unshift({
+        id: `T-${Date.now().toString().slice(-4)}`,
+        title,
+        priority: taskPriority.value,
+        status: "pending"
+      });
+      saveTasks();
+      renderTaskBoard();
+      taskForm.reset();
+      showToast(`Task added: ${title}`);
+    });
+
+    document.querySelector(".task-board").addEventListener("click", (e) => {
+      const moveBtn = e.target.closest("button[data-task-move]");
+      const delBtn = e.target.closest("button[data-task-del]");
+      if (moveBtn) {
+        const task = tasks.find((t) => t.id === moveBtn.dataset.taskMove);
+        if (task) {
+          task.status =
+            task.status === "pending" ? "in-progress" : task.status === "in-progress" ? "completed" : "pending";
+          saveTasks();
+          renderTaskBoard();
+        }
+      } else if (delBtn) {
+        tasks = tasks.filter((t) => t.id !== delBtn.dataset.taskDel);
+        saveTasks();
+        renderTaskBoard();
+      }
+    });
+  }
+
   // Live Clock
   function updateClock() {
     liveClock.textContent = new Date().toLocaleTimeString();
@@ -373,4 +464,5 @@
   setInterval(updateClock, 1000);
 
   renderAll();
+  renderTaskBoard();
 })();

@@ -190,6 +190,38 @@
           <div class="team-list" id="teamList"></div>
         </div>
       </section>
+
+      <!-- Recovery Task Board -->
+      <section id="tasks" class="section">
+        <div class="card">
+          <div class="card-header">
+            <h2>Recovery Task Board</h2>
+            <form id="taskForm" class="task-form">
+              <input id="taskInput" type="text" placeholder="Add recovery task..." required aria-label="New recovery task" />
+              <select id="taskPriority" aria-label="Task priority">
+                <option value="high">High</option>
+                <option value="moderate" selected>Moderate</option>
+                <option value="low">Low</option>
+              </select>
+              <button class="btn btn-primary btn-sm" type="submit">+ Add Task</button>
+            </form>
+          </div>
+          <div class="task-board">
+            <div class="task-column">
+              <h3>Pending</h3>
+              <div class="task-col-list" id="tasksPending"></div>
+            </div>
+            <div class="task-column">
+              <h3>In Progress</h3>
+              <div class="task-col-list" id="tasksInProgress"></div>
+            </div>
+            <div class="task-column">
+              <h3>Completed</h3>
+              <div class="task-col-list" id="tasksCompleted"></div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
