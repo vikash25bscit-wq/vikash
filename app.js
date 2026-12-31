@@ -635,6 +635,73 @@
     });
   }
 
+  // Emergency Contacts
+  const CONTACTS_KEY = "recoveranova_contacts_v1";
+  const defaultContacts = [
+    { id: "C-1", name: "National Emergency", role: "All-Hazard Hotline", phone: "112" },
+    { id: "C-2", name: "Fire & Rescue HQ", role: "Fire Response", phone: "101" },
+    { id: "C-3", name: "Ambulance Control", role: "Medical Emergency", phone: "108" },
+    { id: "C-4", name: "Disaster Helpline", role: "Relief Coordination", phone: "1070" }
+  ];
+
+  let contacts = (() => {
+    try {
+      const saved = localStorage.getItem(CONTACTS_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return [...defaultContacts];
+  })();
+
+  const contactList = document.getElementById("contactList");
+  const contactForm = document.getElementById("contactForm");
+
+  function renderContacts() {
+    if (!contactList) return;
+    contactList.innerHTML = contacts.length
+      ? contacts
+          .map(
+            (c) => `
+        <div class="list-item">
+          <div class="item-main">
+            <span class="item-title">${c.name}</span>
+            <span class="item-meta">${c.role}</span>
+          </div>
+          <div class="item-actions">
+            <a class="btn btn-ghost btn-sm" href="tel:${c.phone}" style="text-decoration:none;">📞 ${c.phone}</a>
+            <button class="btn btn-ghost btn-sm" data-contact-del="${c.id}" type="button" aria-label="Delete contact">&times;</button>
+          </div>
+        </div>`
+          )
+          .join("")
+      : `<div class="list-item"><span class="item-meta">No emergency contacts saved yet.</span></div>`;
+  }
+
+  if (contactForm) {
+    contactForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("contactName").value.trim();
+      const role = document.getElementById("contactRole").value.trim();
+      const phone = document.getElementById("contactPhone").value.trim();
+      if (!name || !phone) return;
+      contacts.unshift({ id: `C-${Date.now().toString().slice(-4)}`, name, role, phone });
+      localStorage.setItem(CONTACTS_KEY, JSON.stringify(contacts));
+      renderContacts();
+      contactForm.reset();
+      showToast(`Saved contact: ${name}`);
+    });
+  }
+
+  if (contactList) {
+    contactList.addEventListener("click", (e) => {
+      const delBtn = e.target.closest("button[data-contact-del]");
+      if (!delBtn) return;
+      contacts = contacts.filter((c) => c.id !== delBtn.dataset.contactDel);
+      localStorage.setItem(CONTACTS_KEY, JSON.stringify(contacts));
+      renderContacts();
+      showToast("Contact removed.");
+    });
+  }
+
   // Live Clock
   function updateClock() {
     liveClock.textContent = new Date().toLocaleTimeString();
@@ -646,4 +713,5 @@
   renderTaskBoard();
   renderChecklist();
   renderPrepChecklist();
+  renderContacts();
 })();

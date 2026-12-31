@@ -326,6 +326,22 @@
           </ol>
         </div>
       </section>
+
+      <!-- Emergency Contacts -->
+      <section id="contacts" class="section">
+        <div class="card">
+          <div class="card-header">
+            <h2>Emergency Contacts</h2>
+            <form id="contactForm" class="task-form">
+              <input id="contactName" type="text" placeholder="Contact name" required aria-label="Contact name" />
+              <input id="contactRole" type="text" placeholder="Role (e.g. Fire Dept)" required aria-label="Contact role" />
+              <input id="contactPhone" type="tel" placeholder="Phone number" required aria-label="Phone number" />
+              <button class="btn btn-primary btn-sm" type="submit">+ Save</button>
+            </form>
+          </div>
+          <div class="incident-list" id="contactList"></div>
+        </div>
+      </section>
     </main>
   </div>
 
