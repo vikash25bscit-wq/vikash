@@ -582,6 +582,59 @@
     });
   }
 
+  // Disaster Preparedness Checklist
+  const PREP_KEY = "recoveranova_prep_v1";
+  const defaultPrep = [
+    { id: "P-1", text: "72-hour emergency go-bag packed", done: true },
+    { id: "P-2", text: "First-aid kit and essential medications stocked", done: true },
+    { id: "P-3", text: "Backup power banks and flashlights charged", done: false },
+    { id: "P-4", text: "Printed emergency contact directory ready", done: true },
+    { id: "P-5", text: "Minimum 3-day drinking water supply stored", done: false },
+    { id: "P-6", text: "Copies of vital IDs sealed in waterproof pouch", done: false }
+  ];
+
+  let prepList = (() => {
+    try {
+      const saved = localStorage.getItem(PREP_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return [...defaultPrep];
+  })();
+
+  const prepChecklist = document.getElementById("prepChecklist");
+  const prepProgress = document.getElementById("prepProgress");
+
+  function renderPrepChecklist() {
+    if (!prepChecklist) return;
+    const done = prepList.filter((i) => i.done).length;
+    const pct = prepList.length ? Math.round((done / prepList.length) * 100) : 0;
+    if (prepProgress) prepProgress.textContent = `${pct}% ready`;
+    prepChecklist.innerHTML = prepList
+      .map(
+        (item) => `
+      <label class="list-item" style="cursor:pointer;">
+        <span style="display:flex;align-items:center;gap:0.65rem;">
+          <input type="checkbox" data-prep-id="${item.id}" ${item.done ? "checked" : ""} />
+          <span style="${item.done ? "text-decoration:line-through;color:var(--muted);" : ""}">${item.text}</span>
+        </span>
+        <span class="badge ${item.done ? "badge-resolved" : "badge-info"}">${item.done ? "Ready" : "Needed"}</span>
+      </label>`
+      )
+      .join("");
+  }
+
+  if (prepChecklist) {
+    prepChecklist.addEventListener("change", (e) => {
+      const box = e.target.closest("input[data-prep-id]");
+      if (!box) return;
+      const item = prepList.find((i) => i.id === box.dataset.prepId);
+      if (!item) return;
+      item.done = box.checked;
+      localStorage.setItem(PREP_KEY, JSON.stringify(prepList));
+      renderPrepChecklist();
+    });
+  }
+
   // Live Clock
   function updateClock() {
     liveClock.textContent = new Date().toLocaleTimeString();
@@ -592,4 +645,5 @@
   renderAll();
   renderTaskBoard();
   renderChecklist();
+  renderPrepChecklist();
 })();
