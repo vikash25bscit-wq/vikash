@@ -196,15 +196,18 @@
         <div class="card">
           <div class="card-header">
             <h2>Recovery Task Board</h2>
-            <form id="taskForm" class="task-form">
-              <input id="taskInput" type="text" placeholder="Add recovery task..." required aria-label="New recovery task" />
-              <select id="taskPriority" aria-label="Task priority">
-                <option value="high">High</option>
-                <option value="moderate" selected>Moderate</option>
-                <option value="low">Low</option>
-              </select>
-              <button class="btn btn-primary btn-sm" type="submit">+ Add Task</button>
-            </form>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+              <form id="taskForm" class="task-form">
+                <input id="taskInput" type="text" placeholder="Add recovery task..." required aria-label="New recovery task" />
+                <select id="taskPriority" aria-label="Task priority">
+                  <option value="high">High</option>
+                  <option value="moderate" selected>Moderate</option>
+                  <option value="low">Low</option>
+                </select>
+                <button class="btn btn-primary btn-sm" type="submit">+ Add Task</button>
+              </form>
+              <button class="btn btn-ghost btn-sm" id="clearCompletedTasksBtn" type="button">Clear Completed</button>
+            </div>
           </div>
           <div class="task-board">
             <div class="task-column">

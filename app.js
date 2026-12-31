@@ -468,6 +468,22 @@
     });
   }
 
+  const clearCompletedTasksBtn = document.getElementById("clearCompletedTasksBtn");
+  if (clearCompletedTasksBtn) {
+    clearCompletedTasksBtn.addEventListener("click", () => {
+      const before = tasks.length;
+      tasks = tasks.filter((t) => t.status !== "completed");
+      const removed = before - tasks.length;
+      if (removed > 0) {
+        saveTasks();
+        renderTaskBoard();
+        showToast(`Deleted ${removed} completed task${removed > 1 ? "s" : ""}.`);
+      } else {
+        showToast("No completed tasks to clear.");
+      }
+    });
+  }
+
   // Recovery Activities Checklist
   const CHECKLIST_KEY = "recoveranova_checklist_v1";
   const defaultChecklist = [
@@ -501,13 +517,16 @@
     activityChecklist.innerHTML = checklist
       .map(
         (item) => `
-      <label class="list-item" style="cursor:pointer;">
-        <span style="display:flex;align-items:center;gap:0.65rem;">
+      <div class="list-item">
+        <label style="display:flex;align-items:center;gap:0.65rem;cursor:pointer;flex:1;">
           <input type="checkbox" data-check-id="${item.id}" ${item.done ? "checked" : ""} />
           <span style="${item.done ? "text-decoration:line-through;color:var(--muted);" : ""}">${item.text}</span>
-        </span>
-        <span class="badge ${item.done ? "badge-resolved" : "badge-warning"}">${item.done ? "Done" : "Pending"}</span>
-      </label>`
+        </label>
+        <div class="item-actions">
+          <span class="badge ${item.done ? "badge-resolved" : "badge-warning"}">${item.done ? "Done" : "Pending"}</span>
+          <button class="btn btn-ghost btn-sm" data-check-del="${item.id}" type="button" aria-label="Delete activity">&times;</button>
+        </div>
+      </div>`
       )
       .join("");
   }
@@ -538,6 +557,15 @@
       item.done = box.checked;
       localStorage.setItem(CHECKLIST_KEY, JSON.stringify(checklist));
       renderChecklist();
+    });
+
+    activityChecklist.addEventListener("click", (e) => {
+      const delBtn = e.target.closest("button[data-check-del]");
+      if (!delBtn) return;
+      checklist = checklist.filter((a) => a.id !== delBtn.dataset.checkDel);
+      localStorage.setItem(CHECKLIST_KEY, JSON.stringify(checklist));
+      renderChecklist();
+      showToast("Recovery activity deleted.");
     });
   }
 
