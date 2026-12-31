@@ -407,6 +407,7 @@
               <span class="badge badge-${t.priority === "high" ? "critical" : t.priority === "moderate" ? "moderate" : "info"}">${t.priority}</span>
             </div>
             <div class="task-card-actions">
+              <button class="btn btn-ghost btn-sm" data-task-edit="${t.id}" type="button">Edit</button>
               <button class="btn btn-ghost btn-sm" data-task-move="${t.id}" type="button">${nextLabel}</button>
               <button class="btn btn-ghost btn-sm" data-task-del="${t.id}" type="button">&times;</button>
             </div>
@@ -438,9 +439,20 @@
     });
 
     document.querySelector(".task-board").addEventListener("click", (e) => {
+      const editBtn = e.target.closest("button[data-task-edit]");
       const moveBtn = e.target.closest("button[data-task-move]");
       const delBtn = e.target.closest("button[data-task-del]");
-      if (moveBtn) {
+      if (editBtn) {
+        const task = tasks.find((t) => t.id === editBtn.dataset.taskEdit);
+        if (!task) return;
+        const updated = prompt("Edit recovery task title:", task.title);
+        if (updated && updated.trim()) {
+          task.title = updated.trim();
+          saveTasks();
+          renderTaskBoard();
+          showToast(`Task updated: ${task.title}`);
+        }
+      } else if (moveBtn) {
         const task = tasks.find((t) => t.id === moveBtn.dataset.taskMove);
         if (task) {
           task.status =
