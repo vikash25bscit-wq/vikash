@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile — RecoveraNova Command Center</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 3L5 8.5V17.5C5 25.1 10.5 31.8 18 33.5C25.5 31.8 31 25.1 31 17.5V8.5L18 3Z" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M9.5 19H14L16.5 13L19.5 23L22 19H26.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Recovera<span class="brand-accent">Nova</span></span>
+          <span class="brand-tag">Command Center</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Main navigation">
+        <a href="index.html#overview" class="nav-item"><span class="nav-icon">◈</span> Overview</a>
+        <a href="resources.html" class="nav-item"><span class="nav-icon">▣</span> Resources</a>
+        <a href="planning.html" class="nav-item"><span class="nav-icon">▤</span> Planning</a>
+        <a href="progress.html" class="nav-item"><span class="nav-icon">◷</span> Progress</a>
+        <a href="history.html" class="nav-item"><span class="nav-icon">◴</span> History</a>
+        <a href="profile.html" class="nav-item active"><span class="nav-icon">◉</span> Profile</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="system-status">
+          <span class="pulse-dot"></span>
+          <span>Account Active</span>
+        </div>
+        <a href="login.html" class="btn btn-ghost btn-sm" style="text-align:center;text-decoration:none;">Sign In</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1>User Profile</h1>
+          <p class="subtitle">Manage your personal details and assigned response role.</p>
+        </div>
+        <a href="index.html" class="btn btn-ghost btn-sm" style="text-decoration:none;">← Back to Dashboard</a>
+      </header>
+
+      <section class="section">
+        <div class="card" style="max-width:680px;">
+          <div class="card-header">
+            <h2>Personal Details</h2>
+            <span class="badge badge-success">Verified Member</span>
+          </div>
+          <form id="profileForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="profName">Full Name</label>
+                <input id="profName" type="text" required />
+              </div>
+              <div class="form-group">
+                <label for="profEmail">Email Address</label>
+                <input id="profEmail" type="email" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="profPhone">Phone Number</label>
+                <input id="profPhone" type="tel" />
+              </div>
+              <div class="form-group">
+                <label for="profRole">Role</label>
+                <select id="profRole">
+                  <option value="Incident Commander">Incident Commander</option>
+                  <option value="Field Responder">Field Responder</option>
+                  <option value="Logistics Coordinator">Logistics Coordinator</option>
+                  <option value="Shelter Manager">Shelter Manager</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="profSector">Assigned Sector</label>
+              <input id="profSector" type="text" placeholder="e.g. Coastal Zone A" />
+            </div>
+            <div class="modal-actions">
+              <button type="submit" class="btn btn-primary">Save Profile</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    const PROF_KEY = "recoveranova_profile_v1";
+    const defaults = {
+      name: "Vikash Kumar",
+      email: "vikash.25bscit@kprcas.ac.in",
+      phone: "+91 90000 00000",
+      role: "Incident Commander",
+      sector: "Coastal Zone A"
+    };
+
+    const profile = (() => {
+      try {
+        const saved = localStorage.getItem(PROF_KEY);
+        if (saved) return { ...defaults, ...JSON.parse(saved) };
+      } catch {}
+      return { ...defaults };
+    })();
+
+    const nameEl = document.getElementById("profName");
+    const emailEl = document.getElementById("profEmail");
+    const phoneEl = document.getElementById("profPhone");
+    const roleEl = document.getElementById("profRole");
+    const sectorEl = document.getElementById("profSector");
+    const toastEl = document.getElementById("toastContainer");
+
+    nameEl.value = profile.name;
+    emailEl.value = profile.email;
+    phoneEl.value = profile.phone;
+    roleEl.value = profile.role;
+    sectorEl.value = profile.sector;
+
+    function showToast(msg) {
+      const t = document.createElement("div");
+      t.className = "toast";
+      t.textContent = msg;
+      toastEl.appendChild(t);
+      setTimeout(() => t.remove(), 3000);
+    }
+
+    document.getElementById("profileForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      localStorage.setItem(
+        PROF_KEY,
+        JSON.stringify({
+          name: nameEl.value.trim(),
+          email: emailEl.value.trim(),
+          phone: phoneEl.value.trim(),
+          role: roleEl.value,
+          sector: sectorEl.value.trim()
+        })
+      );
+      showToast("Profile updated successfully.");
+    });
+  </script>
+</body>
+</html>
