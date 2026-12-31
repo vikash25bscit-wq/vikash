@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planning — RecoveraNova Command Center</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 3L5 8.5V17.5C5 25.1 10.5 31.8 18 33.5C25.5 31.8 31 25.1 31 17.5V8.5L18 3Z" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M9.5 19H14L16.5 13L19.5 23L22 19H26.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Recovera<span class="brand-accent">Nova</span></span>
+          <span class="brand-tag">Command Center</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Main navigation">
+        <a href="index.html#overview" class="nav-item"><span class="nav-icon">◈</span> Overview</a>
+        <a href="resources.html" class="nav-item"><span class="nav-icon">▣</span> Resources</a>
+        <a href="planning.html" class="nav-item active"><span class="nav-icon">▤</span> Planning</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="system-status">
+          <span class="pulse-dot"></span>
+          <span>Plan Active</span>
+        </div>
+        <a href="login.html" class="btn btn-ghost btn-sm" style="text-align:center;text-decoration:none;">Sign In</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1>Disaster Recovery Planning</h1>
+          <p class="subtitle">Organize response phases, owners, and action milestones.</p>
+        </div>
+        <a href="index.html" class="btn btn-ghost btn-sm" style="text-decoration:none;">← Back to Dashboard</a>
+      </header>
+
+      <section class="section">
+        <div class="recovery-grid" style="margin-top:0;">
+          <article class="kpi-card">
+            <span class="kpi-label">Phase 1</span>
+            <strong>Mitigation</strong>
+            <span class="item-meta">Risk mapping, flood barriers &amp; infrastructure audits.</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Phase 2</span>
+            <strong>Preparedness</strong>
+            <span class="item-meta">Drills, early warnings &amp; emergency supply caches.</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Phase 3</span>
+            <strong>Response</strong>
+            <span class="item-meta">Search &amp; rescue, shelter activation &amp; triage.</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Phase 4</span>
+            <strong>Recovery</strong>
+            <span class="item-meta">Utility restoration, debris removal &amp; rebuilding.</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="card">
+          <div class="card-header">
+            <h2>Action Plan Milestones</h2>
+            <form id="planForm" class="task-form">
+              <input id="planTitle" type="text" placeholder="Milestone description" required />
+              <select id="planPhase">
+                <option value="Mitigation">Mitigation</option>
+                <option value="Preparedness">Preparedness</option>
+                <option value="Response">Response</option>
+                <option value="Recovery">Recovery</option>
+              </select>
+              <input id="planOwner" type="text" placeholder="Owner / Team" required />
+              <button type="submit" class="btn btn-primary btn-sm">+ Add Milestone</button>
+            </form>
+          </div>
+          <div class="incident-list" id="planList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    const PLAN_KEY = "recoveranova_plan_v1";
+    const defaultPlans = [
+      { id: "PL-1", title: "Inspect coastal drainage valves", phase: "Mitigation", owner: "Civil Ops" },
+      { id: "PL-2", title: "Run quarterly evacuation drill", phase: "Preparedness", owner: "All Units" },
+      { id: "PL-3", title: "Activate Harbor Hall emergency shelter", phase: "Response", owner: "Relief Team" },
+      { id: "PL-4", title: "Restore primary grid feed to Sector East", phase: "Recovery", owner: "Power Crew" }
+    ];
+
+    let plans = (() => {
+      try {
+        const saved = localStorage.getItem(PLAN_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch {}
+      return [...defaultPlans];
+    })();
+
+    const planList = document.getElementById("planList");
+    const planForm = document.getElementById("planForm");
+    const toastEl = document.getElementById("toastContainer");
+
+    function showToast(msg) {
+      const t = document.createElement("div");
+      t.className = "toast";
+      t.textContent = msg;
+      toastEl.appendChild(t);
+      setTimeout(() => t.remove(), 3000);
+    }
+
+    function render() {
+      planList.innerHTML = plans.length
+        ? plans
+            .map(
+              (p) => `
+          <div class="list-item">
+            <div class="item-main">
+              <span class="item-title">${p.title}</span>
+              <span class="item-meta">${p.id} • Owner: ${p.owner}</span>
+            </div>
+            <div class="item-actions">
+              <span class="badge badge-info">${p.phase}</span>
+              <button class="btn btn-ghost btn-sm" data-del="${p.id}" type="button">&times;</button>
+            </div>
+          </div>`
+            )
+            .join("")
+        : `<div class="list-item"><span class="item-meta">No milestones added yet.</span></div>`;
+    }
+
+    planForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("planTitle").value.trim();
+      const phase = document.getElementById("planPhase").value;
+      const owner = document.getElementById("planOwner").value.trim();
+      plans.unshift({ id: `PL-${Date.now().toString().slice(-3)}`, title, phase, owner });
+      localStorage.setItem(PLAN_KEY, JSON.stringify(plans));
+      render();
+      planForm.reset();
+      showToast(`Milestone added: ${title}`);
+    });
+
+    planList.addEventListener("click", (e) => {
+      const delBtn = e.target.closest("button[data-del]");
+      if (!delBtn) return;
+      plans = plans.filter((p) => p.id !== delBtn.dataset.del);
+      localStorage.setItem(PLAN_KEY, JSON.stringify(plans));
+      render();
+      showToast("Milestone removed.");
+    });
+
+    render();
+  </script>
+</body>
+</html>
