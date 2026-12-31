@@ -228,7 +228,13 @@
         <div class="card">
           <div class="card-header">
             <h2>Recovery Activities Checklist</h2>
-            <span class="badge badge-info" id="checklistProgress">0/6 done</span>
+            <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+              <form id="activityForm" class="task-form">
+                <input id="activityInput" type="text" placeholder="Create new recovery activity..." required aria-label="New recovery activity" />
+                <button class="btn btn-primary btn-sm" type="submit">+ Add</button>
+              </form>
+              <span class="badge badge-info" id="checklistProgress">0/6 done</span>
+            </div>
           </div>
           <div class="incident-list" id="activityChecklist"></div>
         </div>

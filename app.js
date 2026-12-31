@@ -477,6 +477,8 @@
 
   const activityChecklist = document.getElementById("activityChecklist");
   const checklistProgress = document.getElementById("checklistProgress");
+  const activityForm = document.getElementById("activityForm");
+  const activityInput = document.getElementById("activityInput");
 
   function renderChecklist() {
     if (!activityChecklist) return;
@@ -496,6 +498,23 @@
       </label>`
       )
       .join("");
+  }
+
+  if (activityForm) {
+    activityForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = activityInput.value.trim();
+      if (!text) return;
+      checklist.unshift({
+        id: `A-${Date.now().toString().slice(-4)}`,
+        text,
+        done: false
+      });
+      localStorage.setItem(CHECKLIST_KEY, JSON.stringify(checklist));
+      renderChecklist();
+      activityForm.reset();
+      showToast(`New recovery activity added: ${text}`);
+    });
   }
 
   if (activityChecklist) {
